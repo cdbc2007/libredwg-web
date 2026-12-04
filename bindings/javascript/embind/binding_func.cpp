@@ -110,17 +110,14 @@ emscripten::val dxf_read_file_wrapper(const std::string& filename) {
 #endif
 }
 
-// emscripten::val dwg_write_file_wrapper(
-//   const std::string& filename,
-//   uintptr_t dwg_ptr) {
-//   Dwg_Data* dwg = reinterpret_cast<Dwg_Data*>(dwg_ptr);
-//   int error = dwg_write_file(filename.c_str(), dwg);
-
-//   emscripten::val result = emscripten::val::object();
-//   result.set("error", error);
-//   result.set("data", reinterpret_cast<uintptr_t>(dwg));
-//   return result;
-// }
+int dwg_write_file_wrapper(
+  const std::string& filename,
+  uintptr_t dwg_ptr) {
+  Dwg_Data* dwg = reinterpret_cast<Dwg_Data*>(dwg_ptr);
+  if (!dwg)
+    return DWG_ERR_IOERROR;
+  return dwg_write_file(filename.c_str(), dwg);
+}
 
 int dwg_get_version_type_wrapper(uintptr_t dwg_ptr) {
   Dwg_Data* dwg = reinterpret_cast<Dwg_Data*>(dwg_ptr);
@@ -132,7 +129,7 @@ int dwg_get_codepage_wrapper(uintptr_t dwg_ptr) {
   return dwg->header.codepage;
 }
 
-/* 
+/*
  * Supports multiple preview picture types.
  * Currently 3 types: BMP 2, WMF 3 and PNG as type 6.
  * Returns the size of the image.
@@ -151,7 +148,7 @@ emscripten::val dwg_bmp_wrapper(uintptr_t dwg_ptr) {
   return emscripten::val::null();
 }
 
-/* 
+/*
  * Returns the number of classes.
  */
 unsigned int dwg_get_num_classes_wrapper(uintptr_t dwg_ptr) {
@@ -183,7 +180,7 @@ emscripten::val dwg_get_class_wrapper(uintptr_t dwg_ptr, unsigned int index) {
   return emscripten::val::null();
 }
 
-/** 
+/**
  * Search for the name in the associated table, and return its handle. Search
  * is case-insensitive.
  * Both name and table are ascii.
@@ -205,7 +202,7 @@ uintptr_t dwg_find_tablehandle_index_wrapper(
 }
 
 /**
- * Search for handle in associated table, and return its name (as UTF-8) 
+ * Search for handle in associated table, and return its name (as UTF-8)
  */
 std::string dwg_handle_name_wrapper (
   uintptr_t dwg_ptr,
@@ -216,7 +213,7 @@ std::string dwg_handle_name_wrapper (
   return std::string(dwg_handle_name(dwg, table.c_str(), handle));
 }
 
-/** 
+/**
  * Not checking the header_vars entry, only searching the objects
  * Returning a hardowner or hardpointer (DICTIONARY) ref (code 3 or 5)
  * to it, as stored in header_vars. table must contain the "_CONTROL" suffix.
@@ -229,7 +226,7 @@ uintptr_t dwg_find_table_control_wrapper(
   return reinterpret_cast<uintptr_t>(dwg_find_table_control(dwg, table.c_str()));
 }
 
-/** 
+/**
  * Search for a dictionary ref.
  * Returning a hardpointer ref (5) to it, as stored in header_vars.
  * Name is ascii.
@@ -241,7 +238,7 @@ uintptr_t dwg_find_dictionary_wrapper(
   return reinterpret_cast<uintptr_t>(dwg_find_dictionary(dwg, name.c_str()));
 }
 
-/** 
+/**
  * Search for a named dictionary entry in the given dict.
  * Search is case-sensitive. name is ASCII.
  */
@@ -254,10 +251,10 @@ uintptr_t dwg_find_dicthandle_wrapper(
   return reinterpret_cast<uintptr_t>(dwg_find_dicthandle(dwg, dict, name.c_str()));
 }
 
-/** 
+/**
  * Search all dictionary entries in the given dict.
  * Check for the matching name of the handle object. (Control lists).
- * Search is case-insensitive 
+ * Search is case-insensitive
  */
 uintptr_t dwg_find_dicthandle_objname_wrapper(
   uintptr_t dwg_ptr,
@@ -268,8 +265,8 @@ uintptr_t dwg_find_dicthandle_objname_wrapper(
   return reinterpret_cast<uintptr_t>(dwg_find_dicthandle_objname(dwg, dict, name.c_str()));
 }
 
-/** 
- * Search for a table EXTNAME 
+/**
+ * Search for a table EXTNAME
  */
 std::string dwg_find_table_extname_wrapper(
   uintptr_t dwg_ptr,
@@ -342,32 +339,32 @@ double dwg_page_y_max_wrapper(uintptr_t dwg_ptr) {
 
 uintptr_t dwg_block_control_wrapper(uintptr_t dwg_ptr) {
   Dwg_Data* dwg = reinterpret_cast<Dwg_Data*>(dwg_ptr);
-  return reinterpret_cast<uintptr_t>(dwg_block_control(dwg)); 
+  return reinterpret_cast<uintptr_t>(dwg_block_control(dwg));
 }
 
 uintptr_t dwg_model_space_ref_wrapper(uintptr_t dwg_ptr) {
   Dwg_Data* dwg = reinterpret_cast<Dwg_Data*>(dwg_ptr);
-  return reinterpret_cast<uintptr_t>(dwg_model_space_ref(dwg));  
+  return reinterpret_cast<uintptr_t>(dwg_model_space_ref(dwg));
 }
 
 uintptr_t dwg_paper_space_ref_wrapper(uintptr_t dwg_ptr) {
   Dwg_Data* dwg = reinterpret_cast<Dwg_Data*>(dwg_ptr);
-  return reinterpret_cast<uintptr_t>(dwg_paper_space_ref(dwg));  
+  return reinterpret_cast<uintptr_t>(dwg_paper_space_ref(dwg));
 }
 
 uintptr_t dwg_model_space_object_wrapper(uintptr_t dwg_ptr) {
   Dwg_Data* dwg = reinterpret_cast<Dwg_Data*>(dwg_ptr);
-  return reinterpret_cast<uintptr_t>(dwg_model_space_object(dwg));  
+  return reinterpret_cast<uintptr_t>(dwg_model_space_object(dwg));
 }
 
 uintptr_t dwg_paper_space_object_wrapper(uintptr_t dwg_ptr) {
   Dwg_Data* dwg = reinterpret_cast<Dwg_Data*>(dwg_ptr);
-  return reinterpret_cast<uintptr_t>(dwg_paper_space_object(dwg));  
+  return reinterpret_cast<uintptr_t>(dwg_paper_space_object(dwg));
 }
 
 unsigned int dwg_get_layer_count_wrapper(uintptr_t dwg_ptr) {
   Dwg_Data* dwg = reinterpret_cast<Dwg_Data*>(dwg_ptr);
-  return dwg_get_layer_count(dwg);  
+  return dwg_get_layer_count(dwg);
 }
 
 uintptr_t dwg_get_layer_index_wrapper(
@@ -392,42 +389,42 @@ uintptr_t dwg_get_object_index_wrapper(
 
 BITCODE_BL dwg_get_object_num_objects_wrapper(uintptr_t dwg_ptr) {
   Dwg_Data* dwg = reinterpret_cast<Dwg_Data*>(dwg_ptr);
-  return dwg_get_object_num_objects(dwg);  
+  return dwg_get_object_num_objects(dwg);
 }
 
 int dwg_class_is_entity_wrapper(uintptr_t class_ptr) {
   Dwg_Class* klass= reinterpret_cast<Dwg_Class*>(class_ptr);
-  return dwg_class_is_entity(klass);  
+  return dwg_class_is_entity(klass);
 }
 
 int dwg_obj_is_control_wrapper(uintptr_t obj_ptr) {
   Dwg_Object* obj= reinterpret_cast<Dwg_Object*>(obj_ptr);
-  return dwg_obj_is_control(obj);  
+  return dwg_obj_is_control(obj);
 }
 
 int dwg_obj_is_table_wrapper(uintptr_t obj_ptr) {
   Dwg_Object* obj= reinterpret_cast<Dwg_Object*>(obj_ptr);
-  return dwg_obj_is_table(obj);  
+  return dwg_obj_is_table(obj);
 }
 
 int dwg_obj_is_subentity_wrapper(uintptr_t obj_ptr) {
   Dwg_Object* obj= reinterpret_cast<Dwg_Object*>(obj_ptr);
-  return dwg_obj_is_subentity(obj);  
+  return dwg_obj_is_subentity(obj);
 }
 
 int dwg_obj_has_subentity_wrapper(uintptr_t obj_ptr) {
   Dwg_Object* obj= reinterpret_cast<Dwg_Object*>(obj_ptr);
-  return dwg_obj_has_subentity(obj);  
+  return dwg_obj_has_subentity(obj);
 }
 
 int dwg_obj_is_3dsolid_wrapper(uintptr_t obj_ptr) {
   Dwg_Object* obj= reinterpret_cast<Dwg_Object*>(obj_ptr);
-  return dwg_obj_is_3dsolid(obj);  
+  return dwg_obj_is_3dsolid(obj);
 }
 
 int dwg_obj_is_acsh_wrapper(uintptr_t obj_ptr) {
   Dwg_Object* obj= reinterpret_cast<Dwg_Object*>(obj_ptr);
-  return dwg_obj_is_acsh(obj);  
+  return dwg_obj_is_acsh(obj);
 }
 
 BITCODE_BL dwg_get_num_entities_wrapper(uintptr_t dwg_ptr) {
@@ -448,12 +445,12 @@ uintptr_t dwg_get_entity_layer_wrapper(uintptr_t entity_ptr) {
 
 uintptr_t dwg_next_object_wrapper(uintptr_t obj_ptr) {
   Dwg_Object* obj= reinterpret_cast<Dwg_Object*>(obj_ptr);
-  return reinterpret_cast<uintptr_t>(dwg_next_object(obj));  
+  return reinterpret_cast<uintptr_t>(dwg_next_object(obj));
 }
 
 uintptr_t dwg_next_entity_wrapper(uintptr_t obj_ptr) {
   Dwg_Object* obj= reinterpret_cast<Dwg_Object*>(obj_ptr);
-  return reinterpret_cast<uintptr_t>(dwg_next_entity(obj));  
+  return reinterpret_cast<uintptr_t>(dwg_next_entity(obj));
 }
 
 BITCODE_RLL dwg_next_handle_wrapper(uintptr_t dwg_ptr) {
@@ -468,7 +465,7 @@ BITCODE_RLL dwg_next_handseed_wrapper(uintptr_t dwg_ptr) {
 
 uintptr_t get_first_owned_entity_wrapper(uintptr_t obj_ptr) {
   Dwg_Object* obj= reinterpret_cast<Dwg_Object*>(obj_ptr);
-  return reinterpret_cast<uintptr_t>(get_first_owned_entity(obj));  
+  return reinterpret_cast<uintptr_t>(get_first_owned_entity(obj));
 }
 
 uintptr_t get_next_owned_entity_wrapper(
@@ -492,7 +489,7 @@ uintptr_t get_next_owned_subentity_wrapper(
   return reinterpret_cast<uintptr_t>(get_next_owned_subentity(owner, current));
 }
 
-/** 
+/**
  * Returns the BLOCK entity owned by the block hdr.
  * Only NULL on illegal hdr argument or dwg version.
  */
@@ -501,7 +498,7 @@ uintptr_t get_first_owned_block_wrapper(uintptr_t hdr_ptr) {
   return reinterpret_cast<uintptr_t>(get_first_owned_block(hdr));
 }
 
-/** 
+/**
  * Returns the last ENDBLK entity owned by the block hdr.
  * Only NULL on illegal hdr argument or dwg version.
  */
@@ -510,7 +507,7 @@ uintptr_t get_last_owned_block_wrapper(uintptr_t hdr_ptr) {
   return reinterpret_cast<uintptr_t>(get_last_owned_block(hdr));
 }
 
-/** 
+/**
  * Returns the next block object after current owned by the block hdr, or NULL.
  */
 uintptr_t get_next_owned_block_wrapper(
@@ -521,7 +518,7 @@ uintptr_t get_next_owned_block_wrapper(
   return reinterpret_cast<uintptr_t>(get_next_owned_block(hdr, current));
 }
 
-/** 
+/**
  * Returns the next block object until last_entity
  * after current owned by the block hdr, or NULL.
  */
@@ -569,7 +566,7 @@ std::string dwg_section_name_wrapper(
   return std::string(dwg_section_name(dwg, sec_id));
 }
 
-/** 
+/**
  * Free the whole DWG. all tables, sections, objects, ...
  */
 void dwg_free_wrapper(uintptr_t dwg_ptr) {
@@ -603,12 +600,12 @@ void dwg_abandon_wrapper(uintptr_t dwg_ptr) {
   delete dwg;
 }
 
-/** 
+/**
  * Free the object (all three structs and its fields)
  */
 void dwg_free_object_wrapper(uintptr_t obj_ptr) {
   Dwg_Object* obj = reinterpret_cast<Dwg_Object*>(obj_ptr);
-  dwg_free_object(obj);  
+  dwg_free_object(obj);
 }
 
 /**
@@ -619,7 +616,7 @@ uintptr_t dwg_new_ref_wrapper(uintptr_t dwg_ptr) {
   return reinterpret_cast<uintptr_t>(dwg_new_ref(dwg));
 }
 
-/** 
+/**
  * For encode:
  * May need obj to shorten the code to a relative offset, but not in header_vars.
  * There obj is NULL.
@@ -634,7 +631,7 @@ int dwg_add_handle_wrapper(
   return dwg_add_handle(hdl, code, value, obj);
 }
 
-/** 
+/**
  * Returns an existing ref with the same ownership (hard/soft, owner/pointer)
  * or creates it. With obj non-NULL it may return a relative offset, otherwise
  * always absolute.
@@ -649,8 +646,8 @@ uintptr_t dwg_add_handleref_wrapper(
   return reinterpret_cast<uintptr_t>(dwg_add_handleref(dwg, code, value, obj));
 }
 
-/** 
- * Return a link to the global ref or a new one. Or a NULLHDL. 
+/**
+ * Return a link to the global ref or a new one. Or a NULLHDL.
  */
 uintptr_t dwg_dup_handleref_wrapper(
   uintptr_t dwg_ptr,
@@ -660,8 +657,8 @@ uintptr_t dwg_dup_handleref_wrapper(
   return reinterpret_cast<uintptr_t>(dwg_dup_handleref(dwg, ref));
 }
 
-/** 
- * Creates a non-global, free'able handle ref. Never relative 
+/**
+ * Creates a non-global, free'able handle ref. Never relative
  */
 uintptr_t dwg_add_handleref_free_wrapper(
   const BITCODE_RC code,
@@ -704,17 +701,17 @@ std::string dwg_encrypt_SAT1_wrapper(
   return dwg_encrypt_SAT1(blocksize, acis_data, acis_data_offset);
 }
 
-/* 
+/*
  * Converts v2 SAB acis_data in-place to SAT v1 encr_sat_data[].
  * Sets _obj->_dxf_sab_converted to 1, denoting that encr_sat_data is NOT the
- * encrypted acis_data anymore, rather the converted from SAB for DXF 
+ * encrypted acis_data anymore, rather the converted from SAB for DXF
  */
 // int dwg_convert_SAB_to_SAT1_wrapper(uintptr_t obj_ptr) {
 //   Dwg_Entity_3DSOLID* obj = reinterpret_cast<Dwg_Entity_3DSOLID*>(obj_ptr);
 //   return dwg_convert_SAB_to_SAT1(obj);
 // }
 
-/** 
+/**
  * Add the empty object to the DWG.
  * Returns DWG_ERR_OUTOFMEM, -1 for realloced or 0 if not.
  * objects are allocated in bulk, and all old obj pointers may become invalid.
@@ -725,9 +722,9 @@ int dwg_add_object_wrapper(uintptr_t dwg_ptr) {
   return dwg_add_object(dwg);
 }
 
-/* 
+/*
  * Find if an object name (our internal name, not anything used elsewhere)
- * is defined, and return our fixed type, the public dxfname and if it's an entity. 
+ * is defined, and return our fixed type, the public dxfname and if it's an entity.
  */
 int dwg_object_name_wrapper(
   const std::string& name, // in
@@ -778,7 +775,7 @@ std::string dwg_obj_table_get_name_wrapper(uintptr_t obj_ptr) {
   return std::string(dwg_obj_table_get_name(obj, &error));
 }
 
-/** 
+/**
  * Get name of the referenced table entry. Defaults to ByLayer
  */
 std::string dwg_ref_get_table_name_wrapper(uintptr_t ref_ptr) {
@@ -902,7 +899,7 @@ bool dwg_ent_set_INT32_wrapper(
 }
 
 /**
- * Get handle value from Dwg_Object* 
+ * Get handle value from Dwg_Object*
  */
 BITCODE_RLL dwg_obj_get_handle_value_wrapper(uintptr_t obj_ptr) {
   if (!obj_ptr)
@@ -912,7 +909,7 @@ BITCODE_RLL dwg_obj_get_handle_value_wrapper(uintptr_t obj_ptr) {
 }
 
 /**
- * Get handle value from Dwg_Object_Ref* 
+ * Get handle value from Dwg_Object_Ref*
  */
 BITCODE_RLL dwg_ref_get_handle_value_wrapper(uintptr_t obj_ref_ptr) {
   if (!obj_ref_ptr)
@@ -922,7 +919,7 @@ BITCODE_RLL dwg_ref_get_handle_value_wrapper(uintptr_t obj_ref_ptr) {
 }
 
 /**
- * Get absolute_ref value from Dwg_Object_Ref* 
+ * Get absolute_ref value from Dwg_Object_Ref*
  */
 BITCODE_RLL dwg_ref_get_handle_absolute_ref_wrapper(uintptr_t obj_ref_ptr) {
   if (!obj_ref_ptr)
@@ -933,7 +930,7 @@ BITCODE_RLL dwg_ref_get_handle_absolute_ref_wrapper(uintptr_t obj_ref_ptr) {
 
 uintptr_t dwg_get_object_wrapper(uintptr_t dwg_ptr, BITCODE_BL index) {
   Dwg_Data* dwg = reinterpret_cast<Dwg_Data*>(dwg_ptr);
-  return reinterpret_cast<uintptr_t>(dwg_get_object(dwg, index));  
+  return reinterpret_cast<uintptr_t>(dwg_get_object(dwg, index));
 }
 
 /**
@@ -950,7 +947,7 @@ EMSCRIPTEN_BINDINGS(libredwg_api) {
   DEFINE_FUNC(dwg_read_file);
   DEFINE_FUNC(dwg_write_dxf);
   DEFINE_FUNC(dxf_read_file);
-  // DEFINE_FUNC(dwg_write_file);
+  DEFINE_FUNC(dwg_write_file);
   DEFINE_FUNC(dwg_get_version_type);
   DEFINE_FUNC(dwg_get_codepage);
   DEFINE_FUNC(dwg_bmp);
@@ -991,7 +988,7 @@ EMSCRIPTEN_BINDINGS(libredwg_api) {
   DEFINE_FUNC(dwg_obj_is_table);
   DEFINE_FUNC(dwg_obj_is_subentity);
   DEFINE_FUNC(dwg_obj_has_subentity);
-  DEFINE_FUNC(dwg_obj_is_3dsolid);  
+  DEFINE_FUNC(dwg_obj_is_3dsolid);
   DEFINE_FUNC(dwg_obj_is_acsh);
   DEFINE_FUNC(dwg_get_num_entities);
   DEFINE_FUNC(dwg_get_entity_index);
@@ -1069,7 +1066,7 @@ EMSCRIPTEN_BINDINGS(libredwg_api) {
   DEFINE_FUNC(dwg_obj_get_handle_value);
   DEFINE_FUNC(dwg_ref_get_handle_value);
   DEFINE_FUNC(dwg_ref_get_handle_absolute_ref);
-  
+
   DEFINE_FUNC(dwg_get_object);
   DEFINE_FUNC(dwg_absref_get_object);
 }
